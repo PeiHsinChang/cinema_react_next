@@ -46,6 +46,6 @@ node scripts/saga/lesson-02.mjs
 
 2026-11-05 從 npm registry 查得 redux-saga 1.5.1，metadata 未宣告 engines 或 peerDependencies。以 yarn 安裝，yarn.lock 解析 redux-saga 與 @redux-saga/core 均為 1.5.1。教學者執行腳本成功：只接收啟動期間兩次相符 action，停止後不再接收，store 狀態保持原樣。網站未接入 middleware，未執行網站 lint/build。
 
-學習者尚待預測、操作與回答；本課未完成。不提前進入 call、put 或網站實作。
+2026-11-06：學習者已回答 run 用於啟動 action 監聽，以及 Saga 執行工作不一定改變狀態；已補充 reducer 負責計算新狀態、store 保存狀態。尚待回報自行操作，保留本課未完成；依學習者要求進入第 3 課 call 與 put，不進入網站實作。
 
 參考：[Saga 官方 takeEvery 說明](https://redux-saga.js.org/docs/basics/UsingSagaHelpers/)。
