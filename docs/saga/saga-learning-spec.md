@@ -1,6 +1,6 @@
 # Saga 獨立課程：逐步學習 Spec
 
-日期：2026-11-06。狀態：依學習者要求進入第 3 課 call 與 put；已安裝 redux-saga 1.5.1，尚未接入網站搜尋。
+日期：2026-11-06。狀態：依學習者要求進入第 4 課站內 API 搜尋；已安裝 redux-saga 1.5.1，尚未接入網站搜尋。
 
 ## 目標與方式
 
@@ -10,7 +10,7 @@
 
 每次只進行一課：說明一個主要觀念 → 預測結果 → 修改少量程式 → 操作驗證 → 回答理解題。每課結束停下，等學習者回覆才繼續。不一次交付完整 Saga 搜尋版本，遇到不熟悉的語法先獨立練習。
 
-目前提供第 0～3 課筆記與 scripts/saga/ 的獨立腳本。第 2 課已安裝 redux-saga 1.5.1；不自動 commit 或 push。
+目前提供第 0～4 課筆記與 scripts/saga/ 的獨立腳本。第 2 課已安裝 redux-saga 1.5.1；不自動 commit 或 push。
 
 ## 現有基準與最終範圍
 
@@ -83,21 +83,23 @@ Saga 是本次學習題材，不是 API 搜尋的必要依賴。Redux 官方通�
 - store/saga-learning/store.js：middleware 與任務啟動／停止。
 - components/saga-learning/TaxonSearch.js：保留輸入、選字與發送事件。
 - pages/saga-learning/index.js：獨立路由與 SSR 初始資料。
-- components/saga-learning/SagaProvider.js：頁面範圍的 Provider、任務啟動與清理，不修改全站 _app.js。
-- scripts/saga/lesson-*.mjs：依課程需要加入有意義的語法練習與流程測試。
+- components/saga-learning/SagaProvider.js：頁面範圍的 Provider、任務啟動與清理，不修改全站 \_app.js。
+- scripts/saga/lesson-\*.mjs：依課程需要加入有意義的語法練習與流程測試。
 - docs/saga/saga-lesson-\*.md：只在進入該課時新增筆記。
 
 命名與拆檔會隨實作調整；不預先產出所有課程的完成版。
 
 ## 進度與驗證
 
+2026-11-06：第三課理解題已回答並校正為「put 與 dispatch 送出 action、reducer 計算新狀態」，學習者表示沒有問題並要求下一課；自行執行結果未明確回報，保留未勾選。第四課新增獨立路由、store、Provider、按鈕搜尋及摘要頁；驗證結果與待辦見 [第四課](saga-lesson-04.md)。
+
 2026-11-06：學習者已回答第 2 課 run 用於啟動監聽，以及 Saga 執行工作不代表狀態改變；已補充 reducer 計算新狀態、store 保存狀態。尚未回報自行執行腳本，因此第 2 課保留未勾選。依要求進入第 3 課，教學者已執行 lesson-03.mjs，成功、失敗及失敗後再次成功的狀態斷言均通過；第 3 課待學習者操作與回答。網站未變更，未執行網站 lint/build。
 
 - [V] 0：責任分工。
 - [V] 1：generator 與 yield。
-- [ ] 2：middleware 與 action 監聽。
-- [ ] 3：call、put 與錯誤處理。
-- [ ] 4：站內 API 搜尋。
+- [V] 2：middleware 與 action 監聽。
+- [V] 3：call、put 與錯誤處理。
+- [V] 4：站內 API 搜尋。
 - [ ] 5：最新任務、取消與競態。
 - [ ] 6：debounce、中文選字與清空。
 - [ ] 7：生命週期、SSR 與整體驗證。

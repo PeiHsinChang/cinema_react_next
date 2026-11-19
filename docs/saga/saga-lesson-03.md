@@ -67,7 +67,7 @@ node scripts/saga/lesson-03.mjs
 1. `put(lessonSucceeded(result))` 與元件裡的 `dispatch(lessonSucceeded(result))`，目的有什麼相同之處？
 2. `call` 拿到結果後，是 Saga 直接改 state，還是 reducer 根據 action 更新狀態？
 
-學習者尚待預測、執行與回答，本課未完成。停在本課，不提前接入 API。
+學習者已回答理解題，並釐清 put 與 dispatch 都用來送出 action，reducer 負責計算新狀態；表示沒有問題並要求進入第四課。自行操作結果未明確回報，仍保留操作待確認。
 
 2026-11-06 教學者實測：腳本正常結束，三次請求均先進入 loading，再依序得到 succeeded、failed、succeeded；狀態斷言全部通過。網站未變更，未執行網站 lint/build。
 
