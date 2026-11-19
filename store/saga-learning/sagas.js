@@ -1,9 +1,9 @@
-import { call, put, takeEvery } from "redux-saga/effects";
-import { searchRequested, searchSucceeded, searchFailed } from "./search.js";
+import { call, put, takeLatest, cancelled } from "redux-saga/effects";
+import { searchRequested, searchSucceeded, searchFailed, searchCleared } from "./search.js";
 
-export async function fetchSearch(query, fetcher = fetch) {
+export async function fetchSearch(query, signal, fetcher = fetch) {
   const params = new URLSearchParams({ name: query });
-  const response = await fetcher(`/api/redux-learning/taxa?${params}`);
+  const response = await fetcher(`/api/redux-learning/taxa?${params}`, { signal });
   const result = await response.json();
   if (!response.ok || result.status === "failed") {
     throw new Error(result.error || "目前無法取得分類資料，請稍後再試。");
@@ -12,14 +12,18 @@ export async function fetchSearch(query, fetcher = fetch) {
 }
 
 export function* handleSearch(action) {
+  if (action.type === searchCleared.type) return;
+  const controller = new AbortController();
   try {
-    const result = yield call(fetchSearch, action.payload);
+    const result = yield call(fetchSearch, action.payload, controller.signal);
     yield put(searchSucceeded(result));
   } catch (error) {
     yield put(searchFailed(error.message));
+  } finally {
+    if (yield cancelled()) controller.abort();
   }
 }
 
 export default function* watchSearch() {
-  yield takeEvery(searchRequested.type, handleSearch);
+  yield takeLatest([searchRequested.type, searchCleared.type], handleSearch);
 }

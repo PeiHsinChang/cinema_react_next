@@ -12,9 +12,12 @@ const searchSlice = createSlice({
       state.status = "failed";
       state.error = action.payload;
     },
+    searchCleared() {
+      return { items: [], total: 0, query: "", status: "idle", error: null };
+    },
     hydrateSearch(state, action) { return action.payload; },
   },
 });
 
-export const { searchRequested, searchSucceeded, searchFailed, hydrateSearch } = searchSlice.actions;
+export const { searchRequested, searchSucceeded, searchFailed, searchCleared, hydrateSearch } = searchSlice.actions;
 export default searchSlice.reducer;
