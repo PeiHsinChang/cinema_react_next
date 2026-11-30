@@ -10,7 +10,7 @@ export default function SagaLearning({ initialSagaState, summary = false }) {
   return (
     <SagaProvider snapshot={initialSagaState}>
       <main>
-        <h1>第 5 課：{summary ? "Saga 搜尋摘要" : "只採用最新搜尋"}</h1>
+        <h1>第 6 課：{summary ? "Saga 搜尋摘要" : "自動搜尋與中文選字"}</h1>
         {!summary && <><Counter /><TaxonSearch key={initialSagaState?.data.query} /></>}
         <CounterSummary />
         <DataSummary />

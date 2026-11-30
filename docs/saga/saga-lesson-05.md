@@ -104,6 +104,6 @@ node scripts/saga/lesson-05.mjs
 
 第三課與既有 Redux 第七課腳本也通過。修改前後 yarn lint 均通過，僅有既有頁面警告；yarn build 均編譯成功，但完整 build 仍被既有 /reCAPTCHA 的 RECAPTCHA_KEY 為 undefined 阻擋。未實測瀏覽器互動或真實網路中止；腳本驗證的是受控 fetch 與中止訊號。
 
-學習者尚待預測、操作與回答，第五課未完成。不提前加入第六課功能。
+2026-11-19：學習者正確回答兩題，理解 signal/abort 與 Saga 取消的分工，以及 takeLatest 取消未完成的舊 worker；理解題通過，要求進入第六課。自行操作結果尚未明確回報，保留操作待確認。本頁記錄第五課當時的按鈕操作；第六課會改成自動搜尋。
 
 參考：[Saga 官方任務取消說明](https://redux-saga.js.org/docs/advanced/TaskCancellation/)、[官方 takeLatest API](https://redux-saga.js.org/docs/api/#takelatestpattern-saga-args)。

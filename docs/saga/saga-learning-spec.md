@@ -1,6 +1,6 @@
 # Saga 獨立課程：逐步學習 Spec
 
-日期：2026-11-19。狀態：依學習者要求進入第 5 課最新搜尋與取消；獨立 /saga-learning 已接上站內 API，使用 redux-saga 1.5.1。
+日期：2026-11-19。狀態：依學習者要求進入第 6 課 debounce 與中文選字；獨立 /saga-learning 已接上站內 API，使用 redux-saga 1.5.1。
 
 ## 目標與方式
 
@@ -10,7 +10,7 @@
 
 每次只進行一課：說明一個主要觀念 → 預測結果 → 修改少量程式 → 操作驗證 → 回答理解題。每課結束停下，等學習者回覆才繼續。不一次交付完整 Saga 搜尋版本，遇到不熟悉的語法先獨立練習。
 
-目前提供第 0～5 課筆記與 scripts/saga/ 的獨立腳本。第 2 課已安裝 redux-saga 1.5.1；不自動 commit 或 push。
+目前提供第 0～6 課筆記與 scripts/saga/ 的獨立腳本。第 2 課已安裝 redux-saga 1.5.1；不自動 commit 或 push。
 
 ## 現有基準與最終範圍
 
@@ -91,6 +91,8 @@ Saga 是本次學習題材，不是 API 搜尋的必要依賴。Redux 官方通�
 
 ## 進度與驗證
 
+2026-11-19：學習者已正確回答第五課 signal/abort 與 Saga 取消的分工，以及 takeLatest 取消尚未完成的舊 worker；要求進入下一課。第五課理解題通過，自行執行結果尚未明確回報，保留未勾選。第六課加入 worker 內 delay(500)、waiting/loading 狀態、自動搜尋、組字開始取消及組字完成派送、清空立即取消；驗證與待辦見 [第六課](saga-lesson-06.md)。
+
 2026-11-19：學習者已回答第四課空結果為 succeeded，並釐清元件發出需求、Saga 處理請求、reducer 計算狀態的責任分工，表示沒有問題並要求下一課。保留現有第 0～4 課完成標記。第五課改用 takeLatest、finally/cancelled 與 AbortController；清空取消工作，仍保留手動按鈕。受控驗證與待辦見 [第五課](saga-lesson-05.md)，第五課尚未勾選。
 
 2026-11-06：第三課理解題已回答並校正為「put 與 dispatch 送出 action、reducer 計算新狀態」，學習者表示沒有問題並要求下一課；自行執行結果未明確回報，保留未勾選。第四課新增獨立路由、store、Provider、按鈕搜尋及摘要頁；驗證結果與待辦見 [第四課](saga-lesson-04.md)。
@@ -103,7 +105,7 @@ Saga 是本次學習題材，不是 API 搜尋的必要依賴。Redux 官方通�
 - [V] 3：call、put 與錯誤處理。
 - [V] 4：站內 API 搜尋。
 - [V] 5：最新任務、取消與競態。
-- [ ] 6：debounce、中文選字與清空。
+- [V] 6：debounce、中文選字與清空。
 - [ ] 7：生命週期、SSR 與整體驗證。
 
 每課記錄程式變更、實測結果、理解題與未完成事項，未驗證不勾選。修改功能前重測 lint/build 基準。已知先前 build 被 /reCAPTCHA 的 RECAPTCHA_KEY 未定義阻擋，後續應重新確認，不能直接宣稱完整 build 通過。

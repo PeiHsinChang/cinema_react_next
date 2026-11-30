@@ -1,5 +1,5 @@
-import { call, put, takeLatest, cancelled } from "redux-saga/effects";
-import { searchRequested, searchSucceeded, searchFailed, searchCleared } from "./search.js";
+import { call, put, takeLatest, cancelled, delay } from "redux-saga/effects";
+import { searchRequested, searchStarted, searchPaused, searchSucceeded, searchFailed, searchCleared } from "./search.js";
 
 export async function fetchSearch(query, signal, fetcher = fetch) {
   const params = new URLSearchParams({ name: query });
@@ -12,9 +12,11 @@ export async function fetchSearch(query, signal, fetcher = fetch) {
 }
 
 export function* handleSearch(action) {
-  if (action.type === searchCleared.type) return;
+  if (action.type !== searchRequested.type) return;
   const controller = new AbortController();
   try {
+    yield delay(500);
+    yield put(searchStarted());
     const result = yield call(fetchSearch, action.payload, controller.signal);
     yield put(searchSucceeded(result));
   } catch (error) {
@@ -25,5 +27,5 @@ export function* handleSearch(action) {
 }
 
 export default function* watchSearch() {
-  yield takeLatest([searchRequested.type, searchCleared.type], handleSearch);
+  yield takeLatest([searchRequested.type, searchCleared.type, searchPaused.type], handleSearch);
 }

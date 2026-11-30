@@ -15,7 +15,7 @@ export function makeSagaStore(preloadedState) {
   function stop() {
     if (task) task.cancel();
     task = undefined;
-    if (store.getState().data.status === "loading") {
+    if (["waiting", "loading"].includes(store.getState().data.status)) {
       store.dispatch(hydrateSearch({ items: [], total: 0, query: "", status: "idle", error: null }));
     }
   }

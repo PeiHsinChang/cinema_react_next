@@ -5,7 +5,11 @@ const searchSlice = createSlice({
   initialState: { items: [], total: 0, query: "", status: "idle", error: null },
   reducers: {
     searchRequested(state, action) {
-      return { items: [], total: 0, query: action.payload, status: "loading", error: null };
+      return { items: [], total: 0, query: action.payload, status: "waiting", error: null };
+    },
+    searchStarted(state) { state.status = "loading"; },
+    searchPaused() {
+      return { items: [], total: 0, query: "", status: "idle", error: null };
     },
     searchSucceeded(state, action) { return action.payload; },
     searchFailed(state, action) {
@@ -19,5 +23,5 @@ const searchSlice = createSlice({
   },
 });
 
-export const { searchRequested, searchSucceeded, searchFailed, searchCleared, hydrateSearch } = searchSlice.actions;
+export const { searchRequested, searchStarted, searchPaused, searchSucceeded, searchFailed, searchCleared, hydrateSearch } = searchSlice.actions;
 export default searchSlice.reducer;
