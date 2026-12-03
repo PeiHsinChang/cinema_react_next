@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Provider } from "react-redux";
 import { makeSagaStore } from "../../store/saga-learning/store";
-import { hydrateSearch } from "../../store/saga-learning/search";
 
 export default function SagaProvider({ snapshot, children }) {
   const runtime = useRef(null);
@@ -18,9 +17,7 @@ export default function SagaProvider({ snapshot, children }) {
 
   useEffect(() => {
     if (snapshot && snapshot !== applied) {
-      runtime.current.stop();
-      runtime.current.store.dispatch(hydrateSearch(snapshot.data));
-      runtime.current.start();
+      runtime.current.applyServerData(snapshot.data);
     }
     setApplied(snapshot);
   }, [snapshot, applied]);

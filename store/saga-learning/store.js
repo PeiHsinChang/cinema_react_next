@@ -12,6 +12,10 @@ export function makeSagaStore(preloadedState) {
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(sagaMiddleware),
   });
   let task;
+  function start() {
+    if (typeof window === "undefined") return;
+    if (!task?.isRunning()) task = sagaMiddleware.run(watchSearch);
+  }
   function stop() {
     if (task) task.cancel();
     task = undefined;
@@ -21,10 +25,12 @@ export function makeSagaStore(preloadedState) {
   }
   return {
     store,
-    start() {
-      if (typeof window === "undefined") return;
-      if (!task?.isRunning()) task = sagaMiddleware.run(watchSearch);
-    },
+    start,
     stop,
+    applyServerData(data) {
+      stop();
+      store.dispatch(hydrateSearch(data));
+      start();
+    },
   };
 }

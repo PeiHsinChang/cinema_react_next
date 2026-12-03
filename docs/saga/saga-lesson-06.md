@@ -97,6 +97,8 @@ node scripts/saga/lesson-06.mjs
 
 第三課與既有 Redux 第七課腳本也通過。修改前後 yarn lint 均通過，只有既有頁面警告；yarn build 均編譯成功，但完整 build 仍被既有 /reCAPTCHA 的 RECAPTCHA_KEY 為 undefined 阻擋。
 
-未實測瀏覽器輸入法、事件順序、hydration 或真實 API；上述項目仍須依操作步驟確認。第六課待學習者操作與回答，不勾選完成，不提前進第七課。
+未由教學者實測瀏覽器輸入法、事件順序、hydration 或真實 API；上述項目仍須依操作步驟確認。
+
+2026-11-30：學習者已回答理解題，並經補充後理解「立即 dispatch 取消舊工作、delay 放在 worker」，以及中文組字開始時取消舊工作，表示理解並要求進入第七課。保留規格中現有第六課完成標記；瀏覽器驗證仍列入第七課整體檢查，不宣稱教學者已實測。
 
 參考：[Saga 官方 debounce 範例](https://redux-saga.js.org/docs/recipes/#debouncing)、[delay API](https://redux-saga.js.org/docs/api/#delayms-val)。
