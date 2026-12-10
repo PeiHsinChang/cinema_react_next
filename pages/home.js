@@ -38,7 +38,7 @@ const Home = () => {
         </div>
         <div className={styles.main}>
           <div className={styles.mainBlock}>
-            <div>熱門推薦</div>
+            <div id="recommendations">熱門推薦</div>
             <div className={styles.posterWrapper}>
               {posters &&
                 posters.map((item, index) => {
@@ -62,7 +62,7 @@ const Home = () => {
             <div className={styles.posterContent}></div>
           </div>
           <div className={styles.mainBlock}>
-            <div>相關訊息</div>
+            <div id="information">相關訊息</div>
           </div>
         </div>
       </div>

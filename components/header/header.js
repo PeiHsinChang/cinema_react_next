@@ -1,74 +1,59 @@
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 
 import logo1 from "../../static/logo/logo_1.png";
-
-import React, { useEffect, useState } from "react";
-import styles from "./header.module.scss";
 import Hamburger from "../hamburger/hamburger";
+import styles from "./header.module.scss";
 
 const navData = [
-  { title: "購票系統", url: "/ticket" },
-  { title: "電影", url: "/movies" },
-  { title: "場次查詢", url: "/schedule" },
-  { title: "相關資訊", url: "/information" },
-  { title: "展場租借", url: "/activity" },
+  { title: "熱門推薦", href: "/home#recommendations" },
+  { title: "相關訊息", href: "/home#information" },
+  { title: "專案頁面總覽", href: "/" },
 ];
-
-const NavMenu = () => {
-  useEffect(() => {}, []);
-  return (
-    <ul className={styles.navMenu}>
-      {navData &&
-        navData.map((item, index) => (
-          <li key={index}>
-            <a href={item.url}>{item.title}</a>
-          </li>
-        ))}
-    </ul>
-  );
-};
-
-const WebLogo = () => (
-  <a className={styles.WebLogo}>
-    <div className={styles.test}>
-      <Link href="/">
-        <Image
-          src={logo1}
-          layout="fill"
-          alt="回到首頁"
-          width={100}
-          height={50}
-          objectFit="contain"
-        />
-      </Link>
-    </div>
-  </a>
-);
 
 const NavigationBar = () => {
   const [openMenu, setOpenMenu] = useState(false);
-  const hamburgerToggle = () => setOpenMenu(openMenu ? false : true);
 
   return (
-    <header className={styles.header}>
-      <nav className={styles.nav}>
-        <WebLogo />
-        <NavMenu />
-        <div onClick={hamburgerToggle}>
+    <header>
+      <nav className={styles.nav} aria-label="電影院導覽">
+        <Link href="/" className={styles.WebLogo}>
+          <Image
+            src={logo1}
+            alt="回到專案頁面總覽"
+            fill
+            sizes="130px"
+            style={{ objectFit: "contain" }}
+          />
+        </Link>
+        <ul className={styles.navMenu}>
+          {navData.map(({ href, title }) => (
+            <li key={href}>
+              <Link href={href}>{title}</Link>
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          className={styles.menuToggle}
+          aria-label={openMenu ? "關閉導覽選單" : "開啟導覽選單"}
+          aria-expanded={openMenu}
+          aria-controls="panel"
+          onClick={() => setOpenMenu(!openMenu)}
+        >
           <Hamburger isOpenModal={openMenu} />
-        </div>
+        </button>
       </nav>
-      <div className={styles.panel} id="panel">
+      <div className={styles.panel} id="panel" hidden={!openMenu}>
         <ul className={styles.panelWrapper}>
-          {navData &&
-            navData.map((item, index) => (
-              <Link href={item.url} key={index}>
-                <a>
-                  <li className={styles.panelList}>{item.title}</li>
-                </a>
+          {navData.map(({ href, title }) => (
+            <li key={href} className={styles.panelList}>
+              <Link href={href} onClick={() => setOpenMenu(false)}>
+                {title}
               </Link>
-            ))}
+            </li>
+          ))}
         </ul>
       </div>
     </header>
