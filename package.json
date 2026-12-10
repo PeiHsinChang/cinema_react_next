@@ -4,7 +4,7 @@
   "private": true,
   "description": "practice nextJS React",
   "engines": {
-    "node": ">=20.17.0",
+    "node": "24.x",
     "npm": ">=10.8.2"
   },
   "browser": {
