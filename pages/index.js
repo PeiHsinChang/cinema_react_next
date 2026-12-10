@@ -14,6 +14,7 @@ const pageGroups = [
       { href: "/puzzleGame", title: "拼圖遊戲" },
       { href: "/cardGame", title: "翻牌遊戲" },
       { href: "/scratchoff", title: "刮刮樂" },
+      { href: "/scratch-card", title: "電影刮刮樂" },
       { href: "/logicQuestions", title: "邏輯題" },
     ],
   },
