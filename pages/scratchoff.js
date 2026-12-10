@@ -1,4 +1,5 @@
-import react, { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useState } from "react";
+import Image from "next/image";
 // import styled from "styled-components";
 import styles from "./scratchoff.module.scss";
 
@@ -8,10 +9,13 @@ import prizeImg from "../static/OnePiece/OnePiece1.jpeg";
 
 // import picFault from "StaticImg/common/picFault.svg";
 
+const noop = () => {};
+
 const Canvas = (props) => {
   const {
     id = "",
-    initCanvas = () => {},
+    imageId,
+    initCanvas = noop,
     onMouseMove = () => {},
     onMouseEnter = () => {},
     onTouchStart = () => {},
@@ -20,30 +24,32 @@ const Canvas = (props) => {
   const canvasRef = useRef(null);
 
   useEffect(() => {
-    console.log("Canvas-uesEffect", canvasRef.current);
-
     const canvas = canvasRef.current;
+    const image = document.getElementById(imageId);
+    canvas.width = 300;
+    canvas.height = 150;
 
-    canvas.width = "300";
-    canvas.height = "150";
+    const drawImage = () => {
+      if (!image.naturalWidth) return;
 
-    console.log(canvas.id);
+      if (id === "top") {
+        const context = canvas.getContext("2d");
+        context.fillStyle = "silver";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0);
+        context.globalCompositeOperation = "destination-out";
+      }
 
-    if (canvas.id === "top") {
-      const canvas = canvasRef.current;
-      const context = canvas.getContext("2d");
-      context.fillStyle = "silver";
-      context.fillRect(0, 0, 450, 380);
-      console.log({ context });
-      // context.drawImage(photoImage, 0, 0)
-      const img = document.getElementById("cover");
-      context.drawImage(img, 0, 0);
+      initCanvas(canvas, image);
+    };
 
-      context.globalCompositeOperation = "destination-out";
+    if (image.complete) {
+      drawImage();
+    } else {
+      image.addEventListener("load", drawImage, { once: true });
     }
-
-    initCanvas(canvas);
-  }, []);
+    return () => image.removeEventListener("load", drawImage);
+  }, [id, imageId, initCanvas]);
 
   const handleMouseMove = (event) => {
     const canvas = canvasRef.current;
@@ -97,6 +103,27 @@ const Canvas = (props) => {
   );
 };
 
+function initBottomCanvas(canvas, img) {
+  console.log({ canvas });
+  const context = canvas.getContext("2d");
+  context.font = "20px sans-serif";
+  canvas.style.background = "gray";
+
+  // context.fillText('恭喜獲得信義區豪宅', 50, 90) // ( text, positionX, positionY)
+
+  var wrh = img.naturalWidth / img.naturalHeight;
+  var newWidth = canvas.width;
+  var newHeight = newWidth / wrh;
+  if (newHeight > canvas.height) {
+    newHeight = canvas.height;
+    newWidth = newHeight * wrh;
+  }
+  var xOffset = newWidth < canvas.width ? (canvas.width - newWidth) / 2 : 0;
+  var yOffset = newHeight < canvas.height ? (canvas.height - newHeight) / 2 : 0;
+
+  context.drawImage(img, xOffset, yOffset, newWidth, newHeight);
+}
+
 const ScratchOff = () => {
   let ctx = {};
   ctx.globalCompositeOperation = "destination-out";
@@ -132,8 +159,6 @@ const ScratchOff = () => {
   //     ctxTop.clearRect(0, 0, w, h)
   //   }
   // }
-
-  console.log("0000");
 
   //鼠標移動開始刮圖層
   useEffect(() => {
@@ -205,29 +230,6 @@ const ScratchOff = () => {
 
   const [getPrize, setGetPrize] = useState(false);
 
-  const initBottomCanvas = (canvas) => {
-    console.log({ canvas });
-    const context = canvas.getContext("2d");
-    context.font = "20px sans-serif";
-    canvas.style.background = "gray";
-
-    // context.fillText('恭喜獲得信義區豪宅', 50, 90) // ( text, positionX, positionY)
-    const img = document.getElementById("prize");
-
-    var wrh = img.width / img.height;
-    var newWidth = canvas.width;
-    var newHeight = newWidth / wrh;
-    if (newHeight > canvas.height) {
-      newHeight = canvas.height;
-      newWidth = newHeight * wrh;
-    }
-    var xOffset = newWidth < canvas.width ? (canvas.width - newWidth) / 2 : 0;
-    var yOffset =
-      newHeight < canvas.height ? (canvas.height - newHeight) / 2 : 0;
-
-    context.drawImage(img, xOffset, yOffset, newWidth, newHeight);
-  };
-
   const scratchEvent = (event, canvas) => {
     console.log("scratchEvent", canvas, event);
     const context = canvas.getContext("2d");
@@ -258,27 +260,31 @@ const ScratchOff = () => {
     console.log(333);
   });
 
-  console.log(cover);
   return (
     <>
-      <img
+      <Image
+        unoptimized
+        loading="eager"
         id="cover"
         style={{ display: "none" }}
-        src={cover.src}
+        src={cover}
         alt="coverImage"
       />
-      <img
+      <Image
+        unoptimized
+        loading="eager"
         id="prize"
         // width="300"
         // height="150"
         style={{ display: "none" }}
-        src={prizeImg.src}
+        src={prizeImg}
         alt="prize"
       />
       <div id={"wrapper"} className={styles.wrapper} width="300" height="150">
-        <Canvas id={"bottom"} initCanvas={initBottomCanvas} />
+        <Canvas id={"bottom"} imageId="prize" initCanvas={initBottomCanvas} />
         <Canvas
           id={"top"}
+          imageId="cover"
           onMouseMove={scratchEvent}
           onMouseEnter={getPrizeEvent}
           onTouchMove={scratchEventOnTouchMove}

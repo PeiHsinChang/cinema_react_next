@@ -1,15 +1,16 @@
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 
 export default function QrCodeGenerator() {
   const [text, setText] = useState("");
-  const [qrDataUrl, setQrDataUrl] = useState<string>("");
+  const [qrCode, setQrCode] = useState<{ text: string; url: string } | null>(null);
+  const qrDataUrl = text === qrCode?.text ? qrCode.url : "";
 
   useEffect(() => {
-    if (!text.trim()) {
-      setQrDataUrl("");
-      return;
-    }
+    if (!text.trim()) return;
+
+    let active = true;
 
     QRCode.toDataURL(text, {
       width: 240,
@@ -19,8 +20,14 @@ export default function QrCodeGenerator() {
         light: "#ffffff",
       },
     })
-      .then((url) => setQrDataUrl(url))
+      .then((url) => {
+        if (active) setQrCode({ text, url });
+      })
       .catch((err) => console.error("QR Code 生成失敗:", err));
+
+    return () => {
+      active = false;
+    };
   }, [text]);
 
   return (
@@ -37,7 +44,10 @@ export default function QrCodeGenerator() {
 
       {qrDataUrl && (
         <div className="flex flex-col items-center gap-3 mt-2">
-          <img
+          <Image
+            width={192}
+            height={192}
+            unoptimized
             src={qrDataUrl}
             alt="Generated QR Code"
             className="w-48 h-48 border rounded-lg"

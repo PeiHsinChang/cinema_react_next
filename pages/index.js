@@ -1,33 +1,37 @@
 import Head from "next/head";
 import Image from "next/image";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import styles from "./index.module.scss";
+
+const subscribeToOrientationSupport = () => () => {};
+const getOrientationSupport = () => Boolean(window.DeviceOrientationEvent);
+const getServerOrientationSupport = () => true;
 
 export default function Home() {
   const [eventData, setEventData] = useState("");
+  const supportsOrientation = useSyncExternalStore(
+    subscribeToOrientationSupport,
+    getOrientationSupport,
+    getServerOrientationSupport
+  );
 
   useEffect(() => {
-    if (window.DeviceOrientationEvent) {
-      window.addEventListener(
-        "deviceorientation",
-        function (event) {
-          const alpha = event.alpha;
-          const beta = event.beta;
-          const gamma = event.gamma;
-          setEventData(`alpha:${alpha}, beta:${beta}, gamma:${gamma}`);
-        },
-        false
-      );
-    } else {
-      setEventData(`你的瀏覽器不支援喔`);
-    }
-
-    window.addEventListener("resize", function (event) {
+    const handleOrientation = ({ alpha, beta, gamma }) => {
+      setEventData(`alpha:${alpha}, beta:${beta}, gamma:${gamma}`);
+    };
+    const handleResize = () => {
       var newWidth = window.innerWidth;
       var newHeight = window.innerHeight;
       console.log("newWidth", newWidth);
       console.log("newHeight", newHeight);
-    });
+    };
+
+    window.addEventListener("deviceorientation", handleOrientation);
+    window.addEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("deviceorientation", handleOrientation);
+      window.removeEventListener("resize", handleResize);
+    };
   }, []);
 
   return (
@@ -43,7 +47,7 @@ export default function Home() {
         <h1 className={styles.title}>
           Welcome to <a href="https://nextjs.org">Next.js!</a>
         </h1>
-        {"eventData" + eventData}
+        {"eventData" + (supportsOrientation ? eventData : "你的瀏覽器不支援喔")}
 
         <p className={styles.description}>
           Get started by editing{" "}

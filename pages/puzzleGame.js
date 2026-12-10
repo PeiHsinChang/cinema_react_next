@@ -1,85 +1,28 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import styles from "./PuzzleGame.module.scss";
 
-const Boxes = ({ boxCount, onClick, boxNumbers }) => {
-  let boxes = [];
-  const BoxComponent = ({ index }) => {
-    return (
-      <div
-        id={`box${index}`}
-        className={`${styles.box} `}
-        onClick={(e) => onClick(e, index)}
-      >
-        {boxNumbers[index] ? boxNumbers[index] : ""}
-      </div>
-    );
-  };
+const gridSize = 3;
 
-  for (let i = 0; i < boxCount; i++) {
-    boxes.push(<BoxComponent index={i} key={`box${i}`} />);
-  }
-  return boxes;
-};
-
-const initialArray = (number) => {
-  let initialBoxNumberArray = [];
-  for (let i = 0; i < number; i++) {
-    initialBoxNumberArray.push(0);
-  }
-  return initialBoxNumberArray;
-};
+function sumCompletedLine(numbers) {
+  return numbers.every(Boolean) ? numbers.reduce((sum, number) => sum + number, 0) : 0;
+}
 
 const PuzzleGame = () => {
-  let num = 3;
-  let boxCount = Math.pow(num, 2);
+  const [boxNumbers, setBoxNumbers] = useState(() => Array(gridSize ** 2).fill(0));
+  const rowSum = Array.from({ length: gridSize }, (_, index) =>
+    sumCompletedLine(boxNumbers.slice(index * gridSize, (index + 1) * gridSize))
+  );
+  const columnSum = Array.from({ length: gridSize }, (_, index) =>
+    sumCompletedLine(boxNumbers.filter((_, boxIndex) => boxIndex % gridSize === index))
+  );
 
-  const [clickCount, setClickCount] = useState(0);
-  const [clickBoxId, setClickBoxId] = useState(0);
-  const [boxNumbers, setBoxNumbers] = useState(initialArray(boxCount));
-  const [columnSum, setColumnSum] = useState(initialArray(num));
-  const [rowSum, setRowSum] = useState(initialArray(num));
-
-  useEffect(() => {
-    /** 直的加總 */
-    const newColumnSum = boxNumbers.reduce(
-      (accum, item, index, array) => {
-        if (parseInt(index / 3) === 0) {
-          accum[index % 3] += item;
-        } else {
-          if (accum[index % 3] && item) {
-            accum[index % 3] += item;
-          } else {
-            accum[index % 3] = 0;
-          }
-        }
-        return accum;
-      },
-      [0, 0, 0]
-    );
-    setColumnSum(newColumnSum);
-
-    /** 橫的加總 */
-    const newRowSum = boxNumbers.reduce(
-      (accum, item, index, array) => {
-        if (index % 3 === 0) {
-          accum[parseInt(index / 3)] += item;
-        } else {
-          if (accum[parseInt(index / 3)] && item) {
-            accum[parseInt(index / 3)] += item;
-          } else {
-            accum[parseInt(index / 3)] = 0;
-          }
-        }
-        return accum;
-      },
-      [0, 0, 0]
-    );
-    setRowSum(newRowSum);
-
-    return () => {
-      console.log("unmounted");
-    };
-  }, [clickCount, clickBoxId]);
+  function selectBox(index) {
+    setBoxNumbers((numbers) => {
+      if (numbers[index]) return numbers;
+      const nextNumber = numbers.filter(Boolean).length + 1;
+      return numbers.map((number, boxIndex) => boxIndex === index ? nextNumber : number);
+    });
+  }
 
   return (
     <div className={styles.container}>
@@ -91,14 +34,7 @@ const PuzzleGame = () => {
                 id={`box${boxIndex}`}
                 className={`${styles.box}`}
                 key={`box${boxIndex}`}
-                onClick={(e) => {
-                  setClickBoxId(e.target.id);
-                  if (!boxNumbers[boxIndex]) {
-                    setClickCount(clickCount + 1);
-                    boxNumbers[boxIndex] = clickCount + 1;
-                  }
-                  setBoxNumbers(boxNumbers);
-                }}
+                onClick={() => selectBox(boxIndex)}
               >
                 <div className={`${styles.yellow}`}>{item ? item : ""}</div>
               </div>

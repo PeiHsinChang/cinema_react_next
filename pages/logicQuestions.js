@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import { useState } from "react";
 import Image from "next/image";
 
 import styles from "./logicQuestions.module.scss";
@@ -69,54 +69,11 @@ const LogicQuestions = () => {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [isCorrect, setIsCorrect] = useState(false);
   const [isOpenModal, setIsOpenModal] = useState(false);
-  const [alertContent, setAlertContent] = useState("");
-  const [isFinish, setIsFinish] = useState(false);
+  const isFinish = questionIndex + 1 === data.length;
+  const alertContent = isCorrect && isFinish ? "恭喜你都答對了！" : "";
 
   /** 領取獎勵 */
   const [getGift, setGetGift] = useState(false);
-
-  const refs = useRef(null);
-  useEffect(() => {
-    setIsFinish(questionIndex + 1 === data.length);
-
-    if (isCorrect && isFinish) {
-      setAlertContent("恭喜你都答對了！");
-    }
-
-    const handleTransitionStart = (e) => {
-      e.target.style.opacity = "1";
-    };
-
-    if (refs) {
-      const refsList = Object.keys(refs);
-      refsList.pop(1);
-      /** animation 出場時間 */
-      refsList.forEach((item) => {
-        refs.current = refs[item];
-        if (refs.current?.style) {
-          refs.current.addEventListener(
-            "animationstart",
-            handleTransitionStart
-          );
-        }
-      });
-    }
-
-    return () => {
-      const refsList = Object.keys(refs);
-      refsList.pop(1);
-      /** animation 出場時間卸載animationend */
-      refsList.forEach((item) => {
-        refs.current = refs[item];
-        if (refs.current?.style) {
-          refs.current.removeEventListener(
-            "animationend",
-            handleTransitionStart
-          );
-        }
-      });
-    };
-  }, [isCorrect, isOpenModal, page, refs]);
 
   const choiceAnswer = (index) => {
     setIsOpenModal(true);
@@ -134,7 +91,6 @@ const LogicQuestions = () => {
       });
     }
     if (isCorrect && isFinish) {
-      setAlertContent("");
       setQuestionIndex(0);
       setGetGift(true);
       setPage(page + 1);
@@ -165,7 +121,9 @@ const LogicQuestions = () => {
                     key={index}
                     style={{ animationDelay: `${delay}s` }}
                     className={`${styles.card} `}
-                    ref={(el) => (refs[index] = el)}
+                    onAnimationStart={(event) => {
+                      event.currentTarget.style.opacity = "1";
+                    }}
                   >
                     <div>{item.question}</div>
                     <div>{item.answers[parseInt(item.answer) - 1]}</div>
@@ -224,7 +182,6 @@ const LogicQuestions = () => {
       });
     }
     if (isCorrect && isFinish) {
-      setAlertContent("");
       // setGetGift(true);
       setPage(page + 1);
     }

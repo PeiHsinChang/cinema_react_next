@@ -6,25 +6,20 @@ export default function TaxonSearch() {
   const data = useSelector((state) => state.data);
   const [input, setInput] = useState(data.query);
   const [composing, setComposing] = useState(false);
-  const [pending, setPending] = useState(false);
+  const query = input.trim();
+  const pending = !composing && query !== "" && query !== data.query;
   const generation = useRef(0);
   const dispatch = useDispatch();
 
   useEffect(() => {
     const version = ++generation.current;
-    const query = input.trim();
-    if (composing || query === data.query) {
-      setPending(false);
-      return;
-    }
+    if (composing || query === data.query) return;
     if (!query) {
       dispatch(hydrateData({ items: [], total: 0, query: "", status: "idle", error: null }));
-      setPending(false);
       return;
     }
 
     const controller = new AbortController();
-    setPending(true);
     const timer = setTimeout(async () => {
       try {
         const params = new URLSearchParams({ name: query });
@@ -43,8 +38,6 @@ export default function TaxonSearch() {
             error: "目前無法取得分類資料，請稍後再試。",
           }));
         }
-      } finally {
-        if (generation.current === version && !controller.signal.aborted) setPending(false);
       }
     }, 500);
 
@@ -52,7 +45,7 @@ export default function TaxonSearch() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [input, composing, data.query, dispatch]);
+  }, [input, query, composing, data.query, dispatch]);
 
   return (
     <section aria-label="分類搜尋">

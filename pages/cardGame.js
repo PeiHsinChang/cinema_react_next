@@ -1,7 +1,8 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import styles from "./cardGame.module.scss";
 import { server } from "../config";
 import Modal from "../components/Modal/Modal";
+import Image from "next/image";
 import Router from "next/router";
 
 /** 快速排序法
@@ -31,7 +32,9 @@ const Card = ({ item, index, clickCard, selectedItemsIs2 }) => {
       className={`${styles.card} ${item.isOpen ? clickCardStyle : ""} ${
         item.isMatch ? styles.matchStyle : ""
       }`}
-      onClick={(e) => (item.isOpen || selectedItemsIs2 ? "" : clickCard(e))}
+      onClick={() => {
+        if (!item.isOpen && !selectedItemsIs2) clickCard(index, item.value);
+      }}
     >
       <div
         className={styles.front}
@@ -39,8 +42,12 @@ const Card = ({ item, index, clickCard, selectedItemsIs2 }) => {
         data-card-index={index}
       />
       <div className={styles.back}>
-        {/* 暫時不用 next 優化的Image */}
-        <img src={`/static/OnePiece/${item.filename}`} alt={item.filename} />
+        <Image
+          src={`/static/OnePiece/${encodeURIComponent(item.filename)}`}
+          alt={item.filename}
+          fill
+          unoptimized
+        />
       </div>
     </div>
   );
@@ -51,58 +58,32 @@ function CardGame({ data }) {
   const [selectData, setSelectData] = useState([]);
   const [openModal, setOpenModal] = useState(false);
 
-  let setNewCardsData;
-
   useEffect(() => {
-    if (selectData.length === 2) {
-      /** 1. 先filter isOpen = true
-       *  2. 是否match ? isMatch的style: 重新開始 */
-      setTimeout(() => {
-        const isMatchCards = selectData[0] === selectData[1];
-        setNewCardsData = JSON.parse(JSON.stringify(cardsData));
+    if (selectData.length !== 2) return;
 
-        setNewCardsData.map((item) => {
-          if (item.isOpen) {
-            if (isMatchCards) {
-              item.isMatch = true;
-            } else if (item.isMatch) {
-            } else {
-              item.isMatch = false;
-              item.isOpen = false;
-            }
-            // 原: 一選錯，即重選
-            // else {
-            //   item.isMatch = false;
-            //   item.isOpen = false;
-            // }
-          }
-        });
+    const timer = setTimeout(() => {
+      const isMatch = selectData[0] === selectData[1];
+      const nextCards = cardsData.map((card) =>
+        card.isOpen && !card.isMatch
+          ? { ...card, isOpen: isMatch, isMatch }
+          : card
+      );
 
-        setCardsData(setNewCardsData);
-        setSelectData([]);
+      setCardsData(nextCards);
+      setSelectData([]);
+      if (nextCards.every((card) => card.isMatch)) setOpenModal(true);
+    }, 1000);
 
-        const allMatches = setNewCardsData.every(
-          (item) => item.isMatch === true
-        );
+    return () => clearTimeout(timer);
+  }, [cardsData, selectData]);
 
-        if (allMatches) {
-          setOpenModal(true);
-        }
-      }, 1000);
-    }
-  }, [selectData]);
-
-  const clickCard = (data) => {
-    const { cardIndex, value } = data.target.dataset;
-    /** Deep Copy */
-    setNewCardsData = JSON.parse(JSON.stringify(cardsData));
-    const setNewCardData = setNewCardsData[parseInt(cardIndex)];
-    setNewCardData.isOpen = true;
-    setCardsData(setNewCardsData);
-
-    let newSelectData = JSON.parse(JSON.stringify(selectData));
-    newSelectData.push(value);
-    setSelectData(newSelectData);
+  const clickCard = (index, value) => {
+    setCardsData((cards) =>
+      cards.map((card, cardIndex) =>
+        cardIndex === index ? { ...card, isOpen: true } : card
+      )
+    );
+    setSelectData((selected) => [...selected, value]);
   };
 
   const closeModal = (e) => {
